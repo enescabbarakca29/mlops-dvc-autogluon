@@ -1,0 +1,7 @@
+﻿autogluon==1.1.1
+pandas>=2.2.0
+scikit-learn>=1.4.0
+pyyaml>=6.0.1
+dvc>=3.50.0
+dvc[gdrive]>=3.50.0
+boto3>=1.34.0
