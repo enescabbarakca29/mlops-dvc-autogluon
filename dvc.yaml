@@ -1,51 +1,45 @@
 ﻿stages:
   prepare:
-    cmd: python src/preprocess.py
+    cmd: python src/preprocess.py --in data/raw/data.csv --out data/processed/train.csv
     deps:
       - src/preprocess.py
-      - params.yaml
       - data/raw/data.csv
     outs:
       - data/processed/train.csv
-      - data/processed/test.csv
 
   train:
-    cmd: python src/train.py
+    cmd: python src/train.py --data data/processed/train.csv --model models/model.pkl --metrics reports/metrics.json
     deps:
       - src/train.py
-      - params.yaml
       - data/processed/train.csv
     outs:
-      - models/AutogluonModel
-      - reports/leaderboard.csv
-      - reports/best_model.txt
+      - models/model.pkl
+    metrics:
+      - reports/metrics.json
 
   evaluate:
-    cmd: python src/evaluate.py
+    cmd: python src/evaluate.py --model models/model.pkl --data data/processed/train.csv --out reports/eval.json
     deps:
       - src/evaluate.py
-      - models/AutogluonModel
-      - params.yaml
-      - data/processed/test.csv
+      - models/model.pkl
+      - data/processed/train.csv
     metrics:
-      - reports/metrics.json:
-          cache: false
+      - reports/eval.json
 
   report:
-    cmd: python - << 'PY'
+    cmd: python - << "PY"
 from pathlib import Path
-p = Path('reports'); p.mkdir(exist_ok=True)
-html = p/'index.html'
-html.write_text("""<!doctype html>
-<html><head><meta charset='utf-8'><title>Model Report</title></head>
-<body>
-  <h1>AutoGluon Model Report</h1>
-  <p>See <a href='leaderboard.csv'>leaderboard.csv</a> and <a href='metrics.json'>metrics.json</a>.</p>
-</body></html>""", encoding='utf-8')
-print("Wrote reports/index.html")
+p = Path("reports"); p.mkdir(exist_ok=True)
+def read(p): 
+    try: 
+        return Path(p).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return "{}"
+html = f"<html><body><h1>Model Report</h1><h2>metrics.json</h2><pre>{read('reports/metrics.json')}</pre><h2>eval.json</h2><pre>{read('reports/eval.json')}</pre></body></html>"
+Path("reports/index.html").write_text(html, encoding="utf-8")
 PY
     deps:
-      - reports/leaderboard.csv
       - reports/metrics.json
+      - reports/eval.json
     outs:
       - reports/index.html
