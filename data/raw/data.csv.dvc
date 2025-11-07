@@ -1,0 +1,5 @@
+outs:
+- md5: e519dc3079e22319e325ecaf6506cda3
+  size: 43
+  hash: md5
+  path: data.csv
