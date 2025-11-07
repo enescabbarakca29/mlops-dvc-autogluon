@@ -27,18 +27,9 @@
       - reports/eval.json
 
   report:
-    cmd: python - << "PY"
-from pathlib import Path
-p = Path("reports"); p.mkdir(exist_ok=True)
-def read(p): 
-    try: 
-        return Path(p).read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return "{}"
-html = f"<html><body><h1>Model Report</h1><h2>metrics.json</h2><pre>{read('reports/metrics.json')}</pre><h2>eval.json</h2><pre>{read('reports/eval.json')}</pre></body></html>"
-Path("reports/index.html").write_text(html, encoding="utf-8")
-PY
+    cmd: python src/report.py --metrics reports/metrics.json --eval reports/eval.json --out reports/index.html
     deps:
+      - src/report.py
       - reports/metrics.json
       - reports/eval.json
     outs:

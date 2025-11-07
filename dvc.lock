@@ -1,0 +1,82 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/preprocess.py --in data/raw/data.csv --out 
+      data/processed/train.csv
+    deps:
+    - path: data/raw/data.csv
+      hash: md5
+      md5: e519dc3079e22319e325ecaf6506cda3
+      size: 43
+    - path: src/preprocess.py
+      hash: md5
+      md5: 32a967c2bde931b944a39bdb0c71d324
+      size: 435
+    outs:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 23e21ebe7ce202f68f2335543658781a
+      size: 43
+  train:
+    cmd: python src/train.py --data data/processed/train.csv --model 
+      models/model.pkl --metrics reports/metrics.json
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 23e21ebe7ce202f68f2335543658781a
+      size: 43
+    - path: src/train.py
+      hash: md5
+      md5: d6956e84352c4d828eddeada77a195d1
+      size: 936
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: cc75f6097b4a45886a3a4e087d3d4e4d
+      size: 1151
+    - path: reports/metrics.json
+      hash: md5
+      md5: a3f53cf1b6ee59d041a6610205aa33e3
+      size: 23
+  evaluate:
+    cmd: python src/evaluate.py --model models/model.pkl --data 
+      data/processed/train.csv --out reports/eval.json
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 23e21ebe7ce202f68f2335543658781a
+      size: 43
+    - path: models/model.pkl
+      hash: md5
+      md5: cc75f6097b4a45886a3a4e087d3d4e4d
+      size: 1151
+    - path: src/evaluate.py
+      hash: md5
+      md5: e7d3fc3345d007b9546c472e92db587b
+      size: 695
+    outs:
+    - path: reports/eval.json
+      hash: md5
+      md5: 87f2ccd457621be43e0b8540d3812222
+      size: 721
+  report:
+    cmd: python src/report.py --metrics reports/metrics.json --eval 
+      reports/eval.json --out reports/index.html
+    deps:
+    - path: reports/eval.json
+      hash: md5
+      md5: 87f2ccd457621be43e0b8540d3812222
+      size: 721
+    - path: reports/metrics.json
+      hash: md5
+      md5: a3f53cf1b6ee59d041a6610205aa33e3
+      size: 23
+    - path: src/report.py
+      hash: md5
+      md5: 469e7beea1121a37957f70d9d464f0d2
+      size: 696
+    outs:
+    - path: reports/index.html
+      hash: md5
+      md5: 03ee11f00ee21672c9b93e99b7c7fedd
+      size: 860

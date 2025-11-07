@@ -1,30 +1,28 @@
-﻿import os, yaml, pandas as pd
-from autogluon.tabular import TabularPredictor
+﻿import argparse, os, json, joblib, pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
 
-with open("params.yaml","r",encoding="utf-8") as f:
-    params = yaml.safe_load(f)
+p = argparse.ArgumentParser()
+p.add_argument("--data", required=True)
+p.add_argument("--model", required=True)
+p.add_argument("--metrics", required=True)
+args = p.parse_args()
 
-train_csv = params["paths"]["processed_csv"]
-label = params["paths"]["label"]
-train_params = params["train"]
+os.makedirs(os.path.dirname(args.model), exist_ok=True)
+os.makedirs(os.path.dirname(args.metrics), exist_ok=True)
 
-os.makedirs("models", exist_ok=True)
-os.makedirs("reports", exist_ok=True)
+df = pd.read_csv(args.data)
+X = df[[c for c in df.columns if c != "label"]]
+y = df["label"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42)
 
-train_df = pd.read_csv(train_csv)
+clf = LogisticRegression(max_iter=1000)
+clf.fit(Xtr, ytr)
+pred = clf.predict(Xte)
+acc = accuracy_score(yte, pred)
 
-predictor = TabularPredictor(label=label, eval_metric=train_params.get("eval_metric","auto"))
-predictor = predictor.fit(
-    train_df,
-    time_limit=train_params.get("time_limit"),
-    presets=train_params.get("presets","medium_quality_faster_train"),
-    problem_type=train_params.get("problem_type","auto"),
-)
-
-predictor.save("models/AutogluonModel")
-leader = predictor.leaderboard(silent=True)
-leader.to_csv("reports/leaderboard.csv", index=False)
-best = predictor.get_model_best()
-with open("reports/best_model.txt","w",encoding="utf-8") as f:
-    f.write(str(best))
-print("Training completed. Best:", best)
+joblib.dump(clf, args.model)
+with open(args.metrics, "w", encoding="utf-8") as f:
+    json.dump({"accuracy": float(acc)}, f, indent=2)
+print("Accuracy:", acc)

@@ -1,16 +1,21 @@
-﻿import json, yaml, pandas as pd
-from autogluon.tabular import TabularPredictor
+﻿import argparse, json, joblib, pandas as pd
+from sklearn.metrics import confusion_matrix, classification_report
 
-with open("params.yaml","r",encoding="utf-8") as f:
-    params = yaml.safe_load(f)
+p = argparse.ArgumentParser()
+p.add_argument("--model", required=True)
+p.add_argument("--data", required=True)
+p.add_argument("--out", required=True)
+args = p.parse_args()
 
-label = params["paths"]["label"]
-test_csv = params["paths"]["test_csv"]
+clf = joblib.load(args.model)
+df = pd.read_csv(args.data)
+X = df[[c for c in df.columns if c != "label"]]
+y = df["label"]
+pred = clf.predict(X)
 
-predictor = TabularPredictor.load("models/AutogluonModel")
-test_df = pd.read_csv(test_csv)
-metrics = predictor.evaluate(test_df, silent=True)
+cm = confusion_matrix(y, pred).tolist()
+report = classification_report(y, pred, output_dict=True)
 
-with open("reports/metrics.json","w",encoding="utf-8") as f:
-    json.dump(metrics, f, indent=2)
-print("Evaluation metrics written to reports/metrics.json")
+with open(args.out, "w", encoding="utf-8") as f:
+    json.dump({"confusion_matrix": cm, "report": report}, f, indent=2)
+print("Evaluation written to", args.out)
