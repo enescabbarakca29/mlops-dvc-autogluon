@@ -1,4 +1,4 @@
-﻿pipeline {
+pipeline {
   agent any
   options { timestamps(); ansiColor('xterm') }
   environment { VENV = isUnix() ? 'venv' : '.venv' }
@@ -17,11 +17,19 @@
         }
       }
     }
+    stage('Run Tests'){
+      steps {
+        script {
+          if (isUnix()) { sh '. venv/bin/activate && pytest -q' }
+          else { bat '.\\.venv\\Scripts\\pytest -q' }
+        }
+      }
+    }
     stage('DVC Pull Data'){
       steps {
         script {
-          if (isUnix()) { sh '. venv/bin/activate && dvc pull -v' }
-          else { bat '.\\.venv\\Scripts\\dvc pull -v' }
+          if (isUnix()) { sh '. venv/bin/activate && dvc pull -v || true' }
+          else { bat '.\\.venv\\Scripts\\dvc pull -v || ver > nul' }
         }
       }
     }
@@ -47,7 +55,7 @@
       }
     }
     stage('Archive Artifacts'){
-      steps { archiveArtifacts artifacts: 'models/**,reports/**', fingerprint: true, onlyIfSuccessful: true }
+      steps { archiveArtifacts artifacts: 'models/**,reports/**,mlruns/**', fingerprint: true, onlyIfSuccessful: true }
     }
   }
   post { always { echo 'Pipeline finished.' } }

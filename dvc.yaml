@@ -1,4 +1,4 @@
-﻿stages:
+stages:
   prepare:
     cmd: python src/preprocess.py --in data/raw/data.csv --out data/processed/train.csv
     deps:
@@ -8,29 +8,45 @@
       - data/processed/train.csv
 
   train:
-    cmd: python src/train.py --data data/processed/train.csv --model models/model.pkl --metrics reports/metrics.json
+    cmd: python src/train.py --data data/processed/train.csv --model models/predictor --metrics reports/metrics.json
     deps:
       - src/train.py
       - data/processed/train.csv
+      - params.yaml
     outs:
-      - models/model.pkl
+      - models/predictor
+      - data/processed/test.csv
     metrics:
       - reports/metrics.json
 
   evaluate:
-    cmd: python src/evaluate.py --model models/model.pkl --data data/processed/train.csv --out reports/eval.json
+    cmd: python src/evaluate.py --model models/predictor --data data/processed/test.csv --out reports/eval.json
     deps:
       - src/evaluate.py
-      - models/model.pkl
-      - data/processed/train.csv
+      - models/predictor
+      - data/processed/test.csv
     metrics:
       - reports/eval.json
 
+  update:
+    cmd: python src/update.py --base-model models/predictor --train-data data/processed/train.csv --new-data data/raw/new_data.csv --metrics reports/metrics.json --out-model models/predictor_v2 --out reports/update_comparison.json
+    deps:
+      - src/update.py
+      - models/predictor
+      - data/processed/train.csv
+      - data/raw/new_data.csv
+      - reports/metrics.json
+    outs:
+      - models/predictor_v2
+    metrics:
+      - reports/update_comparison.json
+
   report:
-    cmd: python src/report.py --metrics reports/metrics.json --eval reports/eval.json --out reports/index.html
+    cmd: python src/report.py --metrics reports/metrics.json --eval reports/eval.json --update reports/update_comparison.json --out reports/index.html
     deps:
       - src/report.py
       - reports/metrics.json
       - reports/eval.json
+      - reports/update_comparison.json
     outs:
       - reports/index.html
