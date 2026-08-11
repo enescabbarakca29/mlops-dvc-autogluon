@@ -16,5 +16,5 @@ split:
   random_state: 42
 
 mlflow:
-  tracking_uri: file:./mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: mlops_dvc_autogluon_pipeline

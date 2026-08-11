@@ -31,7 +31,7 @@ def main():
     train_cfg = params["train"]
     mlflow_cfg = params.get("mlflow", {})
 
-    mlflow.set_tracking_uri(mlflow_cfg.get("tracking_uri", "file:./mlruns"))
+    mlflow.set_tracking_uri(mlflow_cfg.get("tracking_uri", "sqlite:///mlflow.db"))
     mlflow.set_experiment(mlflow_cfg.get("experiment_name", "mlops_dvc_autogluon_pipeline"))
 
     with open(args.metrics, "r", encoding="utf-8") as f:

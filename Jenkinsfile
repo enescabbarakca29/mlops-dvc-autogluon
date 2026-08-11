@@ -55,7 +55,7 @@ pipeline {
       }
     }
     stage('Archive Artifacts'){
-      steps { archiveArtifacts artifacts: 'models/**,reports/**,mlruns/**', fingerprint: true, onlyIfSuccessful: true }
+      steps { archiveArtifacts artifacts: 'models/**,reports/**,mlflow.db,mlartifacts/**', fingerprint: true, onlyIfSuccessful: true }
     }
   }
   post { always { echo 'Pipeline finished.' } }

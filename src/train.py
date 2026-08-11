@@ -37,7 +37,7 @@ def main():
     test_out = os.path.join(os.path.dirname(args.data), "test.csv")
     test_df.to_csv(test_out, index=False)
 
-    mlflow.set_tracking_uri(mlflow_cfg.get("tracking_uri", "file:./mlruns"))
+    mlflow.set_tracking_uri(mlflow_cfg.get("tracking_uri", "sqlite:///mlflow.db"))
     mlflow.set_experiment(mlflow_cfg.get("experiment_name", "mlops_dvc_autogluon_pipeline"))
 
     with mlflow.start_run(run_name="train"):

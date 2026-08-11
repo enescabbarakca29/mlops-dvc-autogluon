@@ -7,3 +7,6 @@ Thumbs.db
 .dvc/cache/
 models/
 reports/*.html
+mlruns/
+mlartifacts/
+mlflow.db

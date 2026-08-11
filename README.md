@@ -61,7 +61,7 @@ pip install -r requirements.txt
 dvc repro
 
 # Deneyleri MLflow arayuzunde incele
-mlflow ui --backend-store-uri mlruns --host 127.0.0.1 --port 5000
+mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
 
 Calistirma sonrasi uretilen dosyalar:
@@ -70,7 +70,7 @@ Calistirma sonrasi uretilen dosyalar:
 - `reports/eval.json` — tutulan test seti uzerinde confusion matrix + classification report
 - `reports/update_comparison.json` — yeni veri sonrasi accuracy karsilastirmasi
 - `reports/index.html` — hepsinin ozetlendigi rapor (Jenkins'te otomatik yayinlanir)
-- `mlruns/` — MLflow deney kayitlari
+- `mlflow.db` / `mlartifacts/` — MLflow deney kayitlari (sqlite backend + artifact dosyalari)
 
 ## Testler
 
