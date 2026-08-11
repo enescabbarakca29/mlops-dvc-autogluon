@@ -6,62 +6,110 @@ stages:
     deps:
     - path: data/raw/data.csv
       hash: md5
-      md5: e519dc3079e22319e325ecaf6506cda3
-      size: 43
+      md5: 1143023b01105365c169e429640aa232
+      size: 363
     - path: src/preprocess.py
       hash: md5
-      md5: 32a967c2bde931b944a39bdb0c71d324
-      size: 435
+      md5: b4e24e3c59219a1a71bc8240b0f3036a
+      size: 511
     outs:
     - path: data/processed/train.csv
       hash: md5
-      md5: 23e21ebe7ce202f68f2335543658781a
-      size: 43
+      md5: c3de07bf8dc23f8f3d22ade387536765
+      size: 351
   train:
     cmd: python src/train.py --data data/processed/train.csv --model 
-      models/model.pkl --metrics reports/metrics.json
+      models/predictor --metrics reports/metrics.json
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 23e21ebe7ce202f68f2335543658781a
-      size: 43
+      md5: c3de07bf8dc23f8f3d22ade387536765
+      size: 351
+    - path: params.yaml
+      hash: md5
+      md5: 887ca917b9d86b59ecb534650d0efbc6
+      size: 437
     - path: src/train.py
       hash: md5
-      md5: d6956e84352c4d828eddeada77a195d1
-      size: 936
+      md5: de2a961148b3255531407bf0402ca1e4
+      size: 2692
     outs:
-    - path: models/model.pkl
+    - path: data/processed/test.csv
       hash: md5
-      md5: cc75f6097b4a45886a3a4e087d3d4e4d
-      size: 1151
+      md5: 6160d0c4a43da154ffc56d33c64fef71
+      size: 141
+    - path: models/predictor
+      hash: md5
+      md5: 54b6eceb849cb315ab96f1e926731442.dir
+      size: 1244327
+      nfiles: 35
     - path: reports/metrics.json
       hash: md5
-      md5: a3f53cf1b6ee59d041a6610205aa33e3
-      size: 23
+      md5: 38c2a7040482cdbc033254f10dd31b11
+      size: 38
   evaluate:
-    cmd: python src/evaluate.py --model models/model.pkl --data 
-      data/processed/train.csv --out reports/eval.json
+    cmd: python src/evaluate.py --model models/predictor --data 
+      data/processed/test.csv --out reports/eval.json
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 6160d0c4a43da154ffc56d33c64fef71
+      size: 141
+    - path: models/predictor
+      hash: md5
+      md5: 54b6eceb849cb315ab96f1e926731442.dir
+      size: 1244327
+      nfiles: 35
+    - path: src/evaluate.py
+      hash: md5
+      md5: f7e85d67522e6532920370d1af430c26
+      size: 1182
+    outs:
+    - path: reports/eval.json
+      hash: md5
+      md5: 87f2ccd457621be43e0b8540d3812222
+      size: 721
+  update:
+    cmd: python src/update.py --base-model models/predictor --train-data 
+      data/processed/train.csv --new-data data/raw/new_data.csv --metrics 
+      reports/metrics.json --out-model models/predictor_v2 --out 
+      reports/update_comparison.json
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 23e21ebe7ce202f68f2335543658781a
-      size: 43
-    - path: models/model.pkl
+      md5: c3de07bf8dc23f8f3d22ade387536765
+      size: 351
+    - path: data/raw/new_data.csv
       hash: md5
-      md5: cc75f6097b4a45886a3a4e087d3d4e4d
-      size: 1151
-    - path: src/evaluate.py
+      md5: 7f8ee25d94b1fbef21a4f4c4fa8879e5
+      size: 198
+    - path: models/predictor
       hash: md5
-      md5: e7d3fc3345d007b9546c472e92db587b
-      size: 695
+      md5: 54b6eceb849cb315ab96f1e926731442.dir
+      size: 1244327
+      nfiles: 35
+    - path: reports/metrics.json
+      hash: md5
+      md5: 38c2a7040482cdbc033254f10dd31b11
+      size: 38
+    - path: src/update.py
+      hash: md5
+      md5: 07635b9821dad8d035ffff7f8e20eb81
+      size: 2947
     outs:
-    - path: reports/eval.json
+    - path: models/predictor_v2
       hash: md5
-      md5: 87f2ccd457621be43e0b8540d3812222
-      size: 721
+      md5: 285456fa8556d6633d107a20e4384df7.dir
+      size: 1524059
+      nfiles: 40
+    - path: reports/update_comparison.json
+      hash: md5
+      md5: 27cd3f9ce37503c2c0427c4395d219cc
+      size: 121
   report:
     cmd: python src/report.py --metrics reports/metrics.json --eval 
-      reports/eval.json --out reports/index.html
+      reports/eval.json --update reports/update_comparison.json --out 
+      reports/index.html
     deps:
     - path: reports/eval.json
       hash: md5
@@ -69,14 +117,18 @@ stages:
       size: 721
     - path: reports/metrics.json
       hash: md5
-      md5: a3f53cf1b6ee59d041a6610205aa33e3
-      size: 23
+      md5: 38c2a7040482cdbc033254f10dd31b11
+      size: 38
+    - path: reports/update_comparison.json
+      hash: md5
+      md5: 27cd3f9ce37503c2c0427c4395d219cc
+      size: 121
     - path: src/report.py
       hash: md5
-      md5: 469e7beea1121a37957f70d9d464f0d2
-      size: 696
+      md5: 4f283350d8ea9d4058ac9fd948feb1af
+      size: 1046
     outs:
     - path: reports/index.html
       hash: md5
-      md5: 03ee11f00ee21672c9b93e99b7c7fedd
-      size: 860
+      md5: ff1ad9c753b1b67f494bc75ef94f64b1
+      size: 1109
